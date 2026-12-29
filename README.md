@@ -77,6 +77,123 @@ npm run build
 
 Cloudflare Pages 會提供 `https://你的專案.pages.dev` HTTPS 網址。取得網址後回到 Supabase 的 **Authentication → URL Configuration**，確認 Site URL 和 Redirect URLs 都已設定為此網址。
 
+## 四、日常修改網站並自動部署
+
+第一次完成上一節的 **Git 整合部署** 後，平常修改網站不需要手動上傳 `dist`。只要把修改存進 Git，並推送到 Cloudflare 設定的正式分支，Cloudflare Pages 就會自動重新建置和發布。
+
+本專案目前的正式分支是 `main`，Cloudflare Pages 已設定推送到 `main` 時自動部署。簡單來說：
+
+1. **修改並儲存**：在 VS Code 修改程式，按 `Ctrl+S` 儲存。
+2. **提交（Commit）**：把這次要發布的檔案和說明存成一個版本。
+3. **推送（Push）**：把這個版本送到 GitHub。
+4. **自動部署**：Cloudflare Pages 看見 GitHub 的新版本後，自動建置並更新網站。
+
+請注意：只按 `Ctrl+S` 只會儲存在自己的電腦；只按 **Commit** 也還沒有送到 GitHub。必須完成 **Push**，Cloudflare 才會收到更新。
+
+### 方法 A：使用 VS Code 按鈕（建議）
+
+以下步驟適用於已在 VS Code 開啟本專案的情況。
+
+1. **修改檔案並儲存**
+   - 在 VS Code 開啟要修改的檔案，例如登入頁外觀在 `src/style.css`。
+   - 完成修改後按 `Ctrl+S`。
+   - 若不確定改對沒有，可以先在本機開啟網站預覽：在 VS Code 上方選單點 **Terminal → New Terminal**，輸入 `npm run dev`，再用終端機顯示的本機網址查看。結束預覽時回到終端機按 `Ctrl+C`。
+
+2. **打開原始檔控制**
+   - 點 VS Code 左側的「原始檔控制」圖示（分支形狀）。
+   - 你會看到一份「變更」清單。清單中的檔案是本次修改過、尚未提交的檔案。
+   - 點檔案名稱可以檢查修改內容。確認只包含你想發布的修改。
+
+3. **選擇要發布的檔案**
+   - 對要發布的檔案按旁邊的 **＋**（暫存變更）。例如這次調整登入頁就選 `src/style.css`。
+   - 「暫存」是告訴 Git：「這個檔案要放進下一個版本。」
+   - 不要把不認識或不打算發布的檔案一起加入。尤其不要發布 `.env`、密碼、管理員金鑰或其他秘密資料。
+
+4. **建立提交（Commit）**
+   - 在原始檔控制上方的訊息欄輸入一句容易看懂的說明，例如：`調整登入頁標題字級`。
+   - 按 **Commit／認可**。若 VS Code 詢問是否先暫存所有變更，請選擇取消或否，回到清單確認檔案後，只暫存要發布的檔案。
+   - Commit 只是把修改記錄在本機，現在還沒有更新 GitHub 或正式網站。
+
+5. **推送到 GitHub**
+   - 按 **Sync Changes／同步變更** 或 **Push／推送**。第一次使用時，VS Code 可能會請你登入 GitHub，依畫面指示完成登入。
+   - 如果畫面詢問是否要先 Pull／同步遠端變更，通常選擇同步即可。若出現衝突或錯誤訊息，不要刪除檔案或強制覆蓋；先保留訊息並尋求協助。
+   - 推送完成後，這次修改才會送到 GitHub 的 `main` 分支。
+
+6. **確認 Cloudflare 部署完成**
+   - 登入 Cloudflare Dashboard，打開 **Workers & Pages → my-vibecoding-app → Deployments**。
+   - 在 Production 部署清單中查看最新一筆。來源應是 `main`，部署狀態完成或成功後，才代表正式網站已更新。
+   - 如果狀態顯示建置失敗，點進該筆部署查看 Build log（建置記錄）；失敗時網站通常仍保留上一個成功版本。
+
+7. **查看正式網站**
+   - 開啟正式網址：<https://my-vibecoding-app.pages.dev>。
+   - 若頁面看起來還是舊的，先按 `Ctrl+F5` 強制重新載入。手機瀏覽器可關閉該頁後重新開啟網址。
+   - 確認畫面和功能都正常後，這次修改才算完成。
+
+### 方法 B：使用終端機
+
+也可以在 VS Code 的 **Terminal → New Terminal** 開啟終端機。確認終端機目前位於本專案資料夾後，逐行輸入以下指令。本專案的正式分支是 `main`。
+
+1. 查看有哪些檔案被修改：
+
+   ```powershell
+   git status
+   ```
+
+   檢查清單，只繼續處理你預期修改的檔案。如果看到 `.env` 或不認識的檔案，不要把它加入版本；先確認原因。
+
+2. （建議）在本機先確認程式可以建置：
+
+   ```powershell
+   npm run build
+   ```
+
+   如果 PowerShell 顯示執行原則錯誤，請改用：
+
+   ```powershell
+   npm.cmd run build
+   ```
+
+   看到建置成功訊息後再繼續。此步驟只在本機檢查，不會發布網站。
+
+3. 把要發布的檔案加入下一個版本。以下用登入頁樣式檔作例子；修改其他檔案時，請換成實際檔案路徑：
+
+   ```powershell
+   git add src/style.css
+   ```
+
+   如果這次修改了多個檔案，逐一指定路徑，例如 `git add src/style.css src/main.js`。不要使用 `git add .`，以免不小心把其他檔案（例如私人設定）一起加入。
+
+4. 再次檢查即將提交的內容：
+
+   ```powershell
+   git status
+   git diff --cached
+   ```
+
+   確認列出的檔案和內容都正確。若發現不該發布的檔案，先停止，不要提交。
+
+5. 建立提交，並在引號中寫下這次修改的簡短說明：
+
+   ```powershell
+   git commit -m "調整登入頁標題字級"
+   ```
+
+6. 推送到正式分支：
+
+   ```powershell
+   git push origin main
+   ```
+
+7. 回到 Cloudflare Dashboard 的 **Deployments** 查看最新 Production 部署；成功後打開正式網址確認結果。
+
+### 常見問題
+
+- **推送後 Cloudflare 沒有新部署**：確認 `git push` 有成功、推送的分支是 `main`，並到 Cloudflare **Settings → Build → Branch control** 確認 Production branch 是 `main` 且 Automatic deployments 已啟用。
+- **部署出現失敗**：打開 Cloudflare 最新部署的 Build log，依錯誤訊息修正後，再提交並推送一次。
+- **Cloudflare 顯示成功，但網頁看起來沒變**：確認開啟的是正式網址而非本機網址，按 `Ctrl+F5` 後再查看。
+- **修改只在本機測試，不想讓正式網站更新**：不要 Commit 和 Push；本機的預覽不會自動改動正式網站。
+- **`dist` 資料夾**：它是建置產生的檔案，Git 已忽略它。Git 整合部署會由 Cloudflare 收到原始碼後自行執行 `npm run build`，一般不需要手動修改或提交 `dist`。
+
 ## 使用與驗證
 
 1. 用管理者帳號登入，在「同仁帳號」區核准受邀的同仁。
