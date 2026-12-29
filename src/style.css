@@ -117,6 +117,7 @@ input:focus, textarea:focus { border-color: #85b99c; box-shadow: 0 0 0 3px rgb(3
 .login-card, .setup-card { width: min(100%, 410px); padding: 38px; border: 1px solid #e8ece8; border-radius: 16px; background: #fff; box-shadow: 0 12px 45px rgb(31 67 45 / 7%); }
 .login-card > .brand-mark, .setup-card > .brand-mark { margin-bottom: 21px; }
 .login-card h1, .setup-card h1 { font-size: 25px; }
+.login-card > .eyebrow { font-size: 28px; letter-spacing: 0; }
 .login-card > .muted { margin-bottom: 22px; }
 .login-card form { margin-top: 23px; }
 .login-card form label { margin-top: 16px; }
